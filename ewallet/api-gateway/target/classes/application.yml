@@ -1,0 +1,126 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # Global default filters applied to ALL routes
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+
+      routes:
+
+        # ── USER SERVICE ──────────────────────────────────────────────────────
+        # Auth endpoints (register, login) — public
+        - id: user-service-auth
+          uri: lb://user-service          # lb:// = load-balanced via Eureka
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=0
+
+        # User management endpoints
+        - id: user-service-users
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - StripPrefix=0
+
+        # Admin user endpoints
+        - id: user-service-admin
+          uri: lb://user-service
+          predicates:
+            - Path=/api/admin/users/**,/api/admin/stats
+          filters:
+            - StripPrefix=0
+
+        # ── WALLET SERVICE ────────────────────────────────────────────────────
+        # Wallet operations
+        - id: wallet-service-wallets
+          uri: lb://wallet-service
+          predicates:
+            - Path=/api/wallets/**
+          filters:
+            - StripPrefix=0
+
+        # Razorpay + bank accounts
+        - id: wallet-service-razorpay
+          uri: lb://wallet-service
+          predicates:
+            - Path=/api/razorpay/**
+          filters:
+            - StripPrefix=0
+
+        # Admin wallet endpoints
+        - id: wallet-service-admin
+          uri: lb://wallet-service
+          predicates:
+            - Path=/api/admin/wallets/**
+          filters:
+            - StripPrefix=0
+
+        # ── TRANSACTION SERVICE ───────────────────────────────────────────────
+        # All transaction operations
+        - id: transaction-service
+          uri: lb://transaction-service
+          predicates:
+            - Path=/api/transactions/**
+          filters:
+            - StripPrefix=0
+
+        # Admin transaction endpoints
+        - id: transaction-service-admin
+          uri: lb://transaction-service
+          predicates:
+            - Path=/api/admin/transactions/**
+          filters:
+            - StripPrefix=0
+
+        # ── PAYMENT GATEWAY SERVICE ───────────────────────────────────────────
+        - id: payment-gateway-service
+          uri: lb://payment-gateway-service
+          predicates:
+            - Path=/api/payments/**
+          filters:
+            - StripPrefix=0
+
+      # Global gateway settings
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+
+# Eureka Client
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,metrics
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true    # Shows all registered routes
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    com.sterling.gateway: DEBUG
+
+info:
+  app:
+    name: API Gateway
+    description: Sterling E-Wallet — Single Entry Point (port 8080)
+    version: 1.0.0
