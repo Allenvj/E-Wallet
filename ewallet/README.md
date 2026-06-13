@@ -1,7 +1,5 @@
 # Sterling Corporation — E-Wallet Microservices
 
-**Team Members:** Simranpreet Singh | Preetinder Singh Kundi | Allen John
-
 ---
 
 ## Problem Statement
@@ -12,7 +10,7 @@ Sterling Corporation is developing an E-Wallet system that allows users to add m
 
 ## Solution: Microservices Architecture
 
-We decomposed the monolith into **4 independent microservices**, each with its own database, deployed independently, and communicating via REST (Feign Client).
+Decomposed the monolith into **4 independent microservices**, each with its own database, deployed independently, and communicating via REST (Feign Client).
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
@@ -24,7 +22,7 @@ We decomposed the monolith into **4 independent microservices**, each with its o
          │                 │                        │
 ┌────────┴──────┐  ┌───────┴──────┐  ┌─────────────┴──────────┐
 │ User Service  │  │Wallet Service│  │  Transaction Service    │
-│   :8081       │  │   :8082      │  │        :8083            │
+│   :8091       │  │   :8082      │  │        :8083            │
 │               │  │              │  │                         │
 │ Registration  │  │ Create wallet│  │  P2P Transfers          │
 │ Login / JWT   │  │ Add money    │  │  Merchant Payments      │
@@ -286,7 +284,7 @@ Test coverage includes:
 
 | Service | URL | JDBC URL |
 |---|---|---|
-| User Service | http://localhost:8081/h2-console | `jdbc:h2:mem:userdb` |
+| User Service | http://localhost:8091/h2-console | `jdbc:h2:mem:userdb` |
 | Wallet Service | http://localhost:8082/h2-console | `jdbc:h2:mem:walletdb` |
 | Transaction Service | http://localhost:8083/h2-console | `jdbc:h2:mem:transactiondb` |
 
@@ -304,7 +302,7 @@ GET http://localhost:8083/actuator/health
 
 ---
 
-### USER SERVICE — Port 8081
+### USER SERVICE — Port 8091
 
 #### POST /api/auth/register
 Register a new user and receive a JWT token.
@@ -560,16 +558,6 @@ PENDING → SUCCESS   (wallet operation completed)
 PENDING → FAILED    (wallet service error or insufficient balance)
 SUCCESS → REFUNDED  (future: refund flow)
 ```
-
----
-
-## Team
-
-| Name | Role |
-|---|---|
-| Simranpreet Singh | Lead Developer — User Service & Security |
-| Preetinder Singh Kundi | Developer — Wallet Service & Transaction Service |
-| Allen John | Developer — Eureka, Feign Integration & Testing |
 
 ---
 
